@@ -1833,6 +1833,26 @@ class VerilogParser(object):
         p.set_lineno(0, p.lineno(1))
         p[0].end_lineno = p.lineno(3)
 
+    def p_instance_delayed_noname(self, p):
+        """instance : ID DELAY LPAREN param_args_noname RPAREN instance_bodylist_noname SEMICOLON
+        | SENS_OR DELAY LPAREN param_args_noname RPAREN instance_bodylist_noname SEMICOLON
+        """
+        # Only gate/switch primitives with delay syntax may omit the
+        # instance name here; parameterized module instances require one.
+        primitives = ('and', 'nand', 'or', 'nor', 'xor', 'xnor', 'buf', 'not',
+                      'bufif0', 'bufif1', 'notif0', 'notif1', 'nmos', 'pmos',
+                      'rnmos', 'rpmos', 'cmos', 'rcmos', 'tranif0', 'tranif1',
+                      'rtranif0', 'rtranif1')
+        if p[1] not in primitives:
+            raise ParseError("Syntax Error: missing instance name")
+        instancelist = []
+        for instance_name, instance_ports, instance_array in p[6]:
+            instancelist.append(Instance(p[1], instance_name, instance_ports,
+                                         p[4], instance_array, lineno=p.lineno(1)))
+        p[0] = InstanceList(p[1], p[4], tuple(instancelist), lineno=p.lineno(1))
+        p.set_lineno(0, p.lineno(1))
+        p[0].end_lineno = p.lineno(7)
+
     def p_instance_bodylist_noname(self, p):
         'instance_bodylist_noname : instance_bodylist_noname COMMA instance_body_noname'
         p[0] = p[1] + (p[3],)
