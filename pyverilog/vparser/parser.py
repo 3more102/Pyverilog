@@ -687,8 +687,9 @@ class VerilogParser(object):
                                  lsb=IntConst('0', lineno=p.lineno(2)),
                                  lineno=p.lineno(2)),
                            signed=True,
+                           dimensions=rdimensions,
                            value=rvalue,
-                           lineno=p.lineno(2)) for rname, rvalue in p[2]]
+                           lineno=p.lineno(2)) for rname, rdimensions, rvalue in p[2]]
         p[0] = Decl(tuple(intlist), lineno=p.lineno(1))
         p.set_lineno(0, p.lineno(1))
 
@@ -699,8 +700,9 @@ class VerilogParser(object):
                                  lsb=IntConst('0', lineno=p.lineno(3)),
                                  lineno=p.lineno(3)),
                            signed=True,
+                           dimensions=rdimensions,
                            value=rvalue,
-                           lineno=p.lineno(3)) for rname, rvalue in p[2]]
+                           lineno=p.lineno(3)) for rname, rdimensions, rvalue in p[3]]
         p[0] = Decl(tuple(intlist), lineno=p.lineno(1))
         p.set_lineno(0, p.lineno(1))
 
@@ -716,12 +718,17 @@ class VerilogParser(object):
 
     def p_integername_init(self, p):
         'integername : ID EQUALS rvalue'
-        p[0] = (p[1], p[3])
+        p[0] = (p[1], None, p[3])
         p.set_lineno(0, p.lineno(1))
 
     def p_integername(self, p):
         'integername : ID'
-        p[0] = (p[1], None)
+        p[0] = (p[1], None, None)
+        p.set_lineno(0, p.lineno(1))
+
+    def p_integername_array(self, p):
+        'integername : ID dimensions'
+        p[0] = (p[1], p[2], None)
         p.set_lineno(0, p.lineno(1))
 
     # Real

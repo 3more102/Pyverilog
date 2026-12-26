@@ -341,6 +341,7 @@ class ASTCodeGenerator(ConvertVisitor):
         template_dict = {
             'name': escape(node.name),
             'signed': node.signed,
+            'dimensions': '' if node.dimensions is None else self.visit(node.dimensions),
         }
         rslt = template.render(template_dict)
         return rslt
