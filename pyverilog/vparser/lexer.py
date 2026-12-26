@@ -110,7 +110,7 @@ class VerilogLexer(object):
         pass
 
     # Comment
-    linecomment = r"""//.*?\n"""
+    linecomment = r"""//[^\n]*(?:\n|\Z)"""
     commentout = r"""/\*(.|\n)*?\*/"""
 
     @TOKEN(linecomment)
