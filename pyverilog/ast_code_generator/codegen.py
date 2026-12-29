@@ -96,6 +96,10 @@ def del_paren(s):
 
 
 def del_space(s):
+    # Escaped identifiers end at whitespace, and spaces inside a
+    # string literal are data. Keep these expressions uncompressed.
+    if '\\' in s or '"' in s:
+        return s
     return s.replace(' ', '')
 
 
