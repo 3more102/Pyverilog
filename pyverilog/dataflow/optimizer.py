@@ -19,7 +19,7 @@ from pyverilog.dataflow.dataflow import *
 
 class VerilogOptimizer(object):
     default_width = 32
-    compare_ops = ('LessThan', 'GreaterThan', 'LassEq', 'GreaterEq', 'Eq', 'NotEq', 'Eql', 'NotEql')
+    compare_ops = ('LessThan', 'GreaterThan', 'LessEq', 'GreaterEq', 'Eq', 'NotEq', 'Eql', 'NotEql')
 
     def __init__(self, terms, constlist=None, default_width=32, level=2):
         self.terms = terms
@@ -179,7 +179,10 @@ class VerilogOptimizer(object):
             if n.width > width:
                 width = n.width
         rslt = self._evalOperator(operator, tuple(valuelist), width)
-        return DFEvalValue(rslt, width)
+        # Comparison and binary logical expressions have a self-determined
+        # one-bit result, irrespective of the operand widths.
+        result_width = 1 if operator in self.compare_ops or operator in ('Land', 'Lor') else width
+        return DFEvalValue(rslt, result_width)
 
     def _evalOperator(self, operator, valuelist, width=default_width):
         if operator == 'Uminus':
