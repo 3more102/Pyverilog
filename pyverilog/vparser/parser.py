@@ -2108,7 +2108,7 @@ class VerilogParser(object):
                         Width(IntConst('31', lineno=p.lineno(1)),
                               IntConst('0', lineno=p.lineno(1)),
                               lineno=p.lineno(1)),
-                        p[5], lineno=p.lineno(1))
+                        p[5], lineno=p.lineno(1), retinteger=True)
         p.set_lineno(0, p.lineno(1))
         p[0].end_lineno = p.lineno(6)
 

@@ -1072,12 +1072,13 @@ class PortArg(Node):
 
 
 class Function(Node):
-    attr_names = ('name',)
+    attr_names = ('name', 'retinteger')
 
-    def __init__(self, name, retwidth, statement, lineno=0):
+    def __init__(self, name, retwidth, statement, lineno=0, retinteger=False):
         self.lineno = lineno
         self.name = name
         self.retwidth = retwidth
+        self.retinteger = retinteger
         self.statement = statement
 
     def children(self):

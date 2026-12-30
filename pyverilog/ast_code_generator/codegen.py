@@ -897,7 +897,7 @@ class ASTCodeGenerator(ConvertVisitor):
         statement = [self.indent(self.visit(s)) for s in node.statement]
         template_dict = {
             'name': escape(node.name),
-            'retwidth': self.visit(node.retwidth),
+            'retwidth': 'integer' if node.retinteger else self.visit(node.retwidth),
             'statement': statement,
         }
         rslt = template.render(template_dict)
