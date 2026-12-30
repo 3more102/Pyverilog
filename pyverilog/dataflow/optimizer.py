@@ -352,7 +352,7 @@ class VerilogOptimizer(object):
         for node in nextnodes:
             width = self.getWidth(node)
             sum_width += width
-            concatval = (concatval << width) | node.value
+            concatval = (concatval << width) | (node.value & ((1 << width) - 1))
         return DFEvalValue(concatval, sum_width)
 
     def isCondTrue(self, cond):
