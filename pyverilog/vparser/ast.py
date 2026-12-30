@@ -62,13 +62,7 @@ class Node(object):
         if self_attrs != other_attrs:
             return False
 
-        other_children = other.children()
-
-        for i, c in enumerate(self.children()):
-            if c != other_children[i]:
-                return False
-
-        return True
+        return self.children() == other.children()
 
     def __ne__(self, other):
         return not self.__eq__(other)
