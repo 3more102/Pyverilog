@@ -403,6 +403,20 @@ class ASTCodeGenerator(ConvertVisitor):
         rslt = template.render(template_dict)
         return rslt
 
+    def visit_Supply(self, node):
+        filename = getfilename(node)
+        template = self.get_template(filename)
+        value = self.visit(node.value)
+        if value not in ('0', '1'):
+            raise ValueError("Supply value must be 0 or 1")
+        template_dict = {
+            'name': escape(node.name),
+            'value': value,
+            'width': '' if node.width is None else self.visit(node.width),
+            'signed': node.signed,
+        }
+        return template.render(template_dict)
+
     def visit_Decl(self, node):
         filename = getfilename(node)
         template = self.get_template(filename)
