@@ -715,11 +715,25 @@ class ASTCodeGenerator(ConvertVisitor):
         rslt = indent_multiline_assign(rslt)
         return rslt
 
+    @staticmethod
+    def _has_dangling_else(statement):
+        # These statements do not terminate their substatement syntactically.
+        # A subsequent else could bind to an unmatched if inside them.
+        if isinstance(statement, IfStatement):
+            return (statement.false_statement is None or
+                    ASTCodeGenerator._has_dangling_else(statement.false_statement))
+        if isinstance(statement, (ForStatement, WhileStatement,
+                                  WaitStatement, ForeverStatement)):
+            return ASTCodeGenerator._has_dangling_else(statement.statement)
+        return False
+
     def visit_IfStatement(self, node):
         filename = getfilename(node)
         template = self.get_template(filename)
         true_statement = '' if node.true_statement is None else self.visit(node.true_statement)
         false_statement = '' if node.false_statement is None else self.visit(node.false_statement)
+        if node.false_statement is not None and self._has_dangling_else(node.true_statement):
+            true_statement = self.visit(Block((node.true_statement,)))
         template_dict = {
             'cond': del_paren(self.visit(node.cond)),
             'true_statement': true_statement,
