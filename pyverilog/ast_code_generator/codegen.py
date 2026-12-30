@@ -760,6 +760,16 @@ class ASTCodeGenerator(ConvertVisitor):
         rslt = template.render(template_dict)
         return rslt
 
+    def visit_UniqueCaseStatement(self, node):
+        filename = getfilename(node)
+        template = self.get_template(filename)
+        template_dict = {
+            'comp': del_paren(self.visit(node.comp)),
+            'caselist': [self.indent(self.visit(case)) for case in node.caselist],
+        }
+        rslt = template.render(template_dict)
+        return rslt
+
     def visit_CasexStatement(self, node):
         filename = getfilename(node)
         template = self.get_template(filename)
