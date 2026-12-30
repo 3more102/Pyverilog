@@ -230,13 +230,20 @@ class VerilogOptimizer(object):
             return valuelist[0] ** valuelist[1]
         if operator == 'Times':
             return valuelist[0] * valuelist[1]
-        if operator == 'Divide':
-            value = valuelist[0] / valuelist[1]
-            if isinstance(valuelist[0], int) and isinstance(valuelist[1], int):
-                return int(value)
-            return value
-        if operator == 'Mod':
-            return valuelist[0] % valuelist[1]
+        if operator in ('Divide', 'Mod'):
+            left, right = valuelist
+            if isinstance(left, int) and isinstance(right, int):
+                # Verilog integer division truncates toward zero, and
+                # the remainder has the sign of the dividend.
+                quotient = abs(left) // abs(right)
+                if (left < 0) != (right < 0):
+                    quotient = -quotient
+                if operator == 'Divide':
+                    return quotient
+                return left - quotient * right
+            if operator == 'Divide':
+                return left / right
+            return left % right
         if operator == 'Plus':
             return valuelist[0] + valuelist[1]
         if operator == 'Minus':
