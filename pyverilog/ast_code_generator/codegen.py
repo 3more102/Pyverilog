@@ -639,6 +639,7 @@ class ASTCodeGenerator(ConvertVisitor):
         template = self.get_template(filename)
         template_dict = {
             'left': self.visit(node.left),
+            'ldelay': '' if node.ldelay is None else self.visit(node.ldelay),
             'right': self.visit(node.right),
         }
         rslt = template.render(template_dict)
