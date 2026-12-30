@@ -1905,8 +1905,17 @@ class VerilogParser(object):
 
     def p_instance_ports_list(self, p):
         'instance_ports_list : instance_ports_list COMMA instance_port_list'
-        p[0] = p[1] + (p[3],)
-        p.set_lineno(0, p.lineno(1))
+        # The empty list production represents an empty pair of parentheses
+        # unless a comma follows it, in which case the first port is omitted.
+        ports = p[1] or (PortArg(None, None, lineno=p.lineno(2)),)
+        p[0] = ports + (p[3],)
+        p.set_lineno(0, p.lineno(1) or p.lineno(2))
+
+    def p_instance_ports_list_omitted(self, p):
+        'instance_ports_list : instance_ports_list COMMA'
+        ports = p[1] or (PortArg(None, None, lineno=p.lineno(2)),)
+        p[0] = ports + (PortArg(None, None, lineno=p.lineno(2)),)
+        p.set_lineno(0, p.lineno(1) or p.lineno(2))
 
     def p_instance_ports_list_one(self, p):
         'instance_ports_list : instance_port_list'
