@@ -172,16 +172,8 @@ class DFIntConst(DFConstant):
 
     def width(self):
         targ = self.value.replace('_', '')
-        match = re.search(r'(.+)\'[Hh].+', targ)
-        if match is not None:
-            return int(match.group(1), 10)
-        match = re.search(r'(.+)\'[Dd].+', targ)
-        if match is not None:
-            return int(match.group(1), 10)
-        match = re.search(r'(.+)\'[Oo].+', targ)
-        if match is not None:
-            return int(match.group(1), 10)
-        match = re.search(r'(.+)\'[Bb].+', targ)
+        # The optional signed marker does not change the explicit size.
+        match = re.search(r"(.+)\'[sS]?[hHdDoObB].+", targ)
         if match is not None:
             return int(match.group(1), 10)
         return 32
