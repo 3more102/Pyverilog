@@ -148,7 +148,15 @@ class ASTCodeGenerator(ConvertVisitor):
     def visit_Paramlist(self, node):
         filename = getfilename(node)
         template = self.get_template(filename)
-        params = [self.visit(param).replace(';', '') for param in node.params]
+        params = []
+        for declaration in node.params:
+            # The parser groups comma-separated parameter declarations in Decl.
+            # Render each entry separately and remove only its terminator:
+            # embedded semicolons (e.g. in string literals) are significant.
+            entries = declaration.list if isinstance(declaration, Decl) else (declaration,)
+            for param in entries:
+                rendered = self.visit(param)
+                params.append(rendered[:-1] if rendered.endswith(';') else rendered)
         template_dict = {
             'params': params,
             'len_params': len(params),
