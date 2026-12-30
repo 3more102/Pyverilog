@@ -836,8 +836,14 @@ class ASTCodeGenerator(ConvertVisitor):
     def visit_DelayStatement(self, node):
         filename = getfilename(node)
         template = self.get_template(filename)
+        delay = self.visit(node.delay)
+        # A general expression needs parentheses after '#'. Binary and
+        # unary operator renderers already supply their own parentheses.
+        if not isinstance(node.delay, (Identifier, IntConst, FloatConst)):
+            if not (delay.startswith('(') and delay.endswith(')')):
+                delay = '(' + delay + ')'
         template_dict = {
-            'delay': self.visit(node.delay),
+            'delay': delay,
         }
         rslt = template.render(template_dict)
         return rslt
