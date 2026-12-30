@@ -655,6 +655,23 @@ class ASTCodeGenerator(ConvertVisitor):
         rslt = template.render(template_dict)
         return rslt
 
+    def _visit_systemverilog_always(self, node, keyword, explicit_sensitivity):
+        template = self.get_template('systemverilogalways.txt')
+        return template.render(
+            keyword=keyword,
+            sens_list=self.visit(node.sens_list) if explicit_sensitivity else '',
+            statement=self.visit(node.statement),
+        )
+
+    def visit_AlwaysFF(self, node):
+        return self._visit_systemverilog_always(node, 'always_ff', True)
+
+    def visit_AlwaysComb(self, node):
+        return self._visit_systemverilog_always(node, 'always_comb', False)
+
+    def visit_AlwaysLatch(self, node):
+        return self._visit_systemverilog_always(node, 'always_latch', False)
+
     def visit_SensList(self, node):
         filename = getfilename(node)
         template = self.get_template(filename)

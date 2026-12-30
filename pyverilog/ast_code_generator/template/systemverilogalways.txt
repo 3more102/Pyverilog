@@ -1,0 +1,3 @@
+
+{{ keyword }}{% if sens_list %} @({{ sens_list }}){% endif %} {{ statement }}
+
